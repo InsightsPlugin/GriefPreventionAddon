@@ -47,7 +47,7 @@ public class GriefPreventionAddon implements InsightsAddon, Listener {
 
     @Override
     public String getVersion() {
-        return "{version}";
+        return GriefPreventionAddon.class.getPackage().getImplementationVersion();
     }
 
     @Override
