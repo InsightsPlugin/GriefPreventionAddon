@@ -1,28 +1,64 @@
 plugins {
     id 'java'
-    id 'net.kyori.blossom' version '1.3.0'
 }
 
 String packagePath = 'dev.frankheijden.insights.addons.griefprevention'
+String minecraftVersion = '1.21.11'
+String insightsVersion = '6.20.2'
+String griefPreventionVersion = '16.18.7'
+
 group = packagePath
-version = '2.1.0'
+version = '2.2.0'
 description = 'GriefPreventionAddon'
-sourceCompatibility = targetCompatibility = JavaVersion.VERSION_17
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
 
 repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'modrinth'
+                url = uri('https://api.modrinth.com/maven')
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+
     mavenCentral()
-    maven { url 'https://papermc.io/repo/repository/maven-public/' }
-    maven { url 'https://repo.fvdh.dev/snapshots' }
-    maven { url 'https://jitpack.io' }
+    maven {
+        name = 'papermc'
+        url = uri('https://repo.papermc.io/repository/maven-public/')
+    }
+    maven {
+        name = 'jitpack'
+        url = uri('https://jitpack.io')
+    }
 }
 
 dependencies {
-    compileOnly 'dev.frankheijden.insights:Insights:6.12.1-SNAPSHOT'
-    compileOnly 'io.papermc.paper:paper-api:1.19-R0.1-SNAPSHOT'
-    compileOnly 'com.github.TechFortress:GriefPrevention:16.18'
+    compileOnly "maven.modrinth:insights:${insightsVersion}"
+    compileOnly "io.papermc.paper:paper-api:${minecraftVersion}-R0.1-SNAPSHOT"
+    compileOnly("com.github.GriefPrevention:GriefPrevention:${griefPreventionVersion}") {
+        transitive = false
+    }
 }
 
-blossom {
-    replaceTokenIn 'src/main/java/dev/frankheijden/insights/addons/griefprevention/GriefPreventionAddon.java'
-    replaceToken '{version}', version
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+jar {
+    manifest {
+        attributes(
+                'Implementation-Title': project.name,
+                'Implementation-Version': project.version
+        )
+    }
 }
